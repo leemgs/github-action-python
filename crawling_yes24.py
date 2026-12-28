@@ -1,3 +1,6 @@
+from html import escape
+from urllib.parse import urljoin, urlparse
+
 import requests
 from bs4 import BeautifulSoup
 
@@ -9,7 +12,8 @@ def parsing_beautifulsoup(url):
     :return: BeautifulSoup soup Object
     """
 
-    data = requests.get(url)
+    data = requests.get(url, timeout=15)
+    data.raise_for_status()
 
     html = data.text
     soup = BeautifulSoup(html, 'html.parser')
@@ -25,15 +29,28 @@ def extract_book_data(soup):
 
     upload_contents = ''
     new_books = soup.select(".goodsTxtInfo")
-    url_prefix = "http://www.yes24.com"
+    url_prefix = "https://www.yes24.com"
 
     for new_book in new_books:
-        book_name = new_book.select("a")[0].text
-        url_suffix = new_book.select("a")[1].attrs['href']
-        url = url_prefix + url_suffix
-        price = new_book.select(".priceB")[0].text
+        links = new_book.select("a")
+        prices = new_book.select(".priceB")
+        if len(links) < 2 or not prices:
+            continue
+        url_suffix = links[1].attrs.get("href")
+        if not url_suffix:
+            continue
+        try:
+            url = urljoin(url_prefix, url_suffix)
+            parsed = urlparse(url)
+            valid = parsed.scheme in ("http", "https") and parsed.hostname in ("www.yes24.com", "yes24.com")
+        except ValueError:
+            continue
+        if not valid:
+            continue
 
-        content = f"<a href={url}>" + book_name + "</a>" + ", " + price + "<br/>\n"
+        book_name = escape(links[0].text)
+        price = escape(prices[0].text)
+        content = f'<a href="{escape(url, quote=True)}">{book_name}</a>, {price}<br/>\n'
         upload_contents += content
 
     return upload_contents
