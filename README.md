@@ -4,6 +4,8 @@
 
 # GitHub Actions with Python — github-action-python
 
+> 📊 **Docs & visual dashboard:** [docs/README.md](docs/README.md) — repository dashboard, the 3 workflows and the YES24 crawler pipeline generated from this repository's own files.
+
 YES24 IT 신간 도서 조회, Python 실행, 작업 간 파일 전달을 학습하기 위한 GitHub Actions 예제입니다.
 
 ## 현재 워크플로
